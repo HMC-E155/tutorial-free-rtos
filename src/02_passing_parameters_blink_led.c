@@ -30,7 +30,7 @@ typedef struct param_led {
 ///////////////////////////////////////////////////////////////////////////////
 
 // Create param_led struct to hold delay and pin number for LED.
-param_led led_1 = {DELAY_MS, LED_PIN}; // delay_ms = 200, led_pin = 3
+param_led led_1 = {DELAY_MS, LED_PIN}; // delay_ms = 1000, led_pin = 3
 
 ///////////////////////////////////////////////////////////////////////////////
 // Configuration Functions
@@ -61,7 +61,7 @@ void toggleLED(int pin) {
 // Tasks
 ///////////////////////////////////////////////////////////////////////////////
 
-// Task to toggle LED at 1 Hz
+// Task to toggle LED every delay_ms (1000 ms -> 0.5 Hz blink)
 static void toggleLedTask(void *pvParameters) {
     const param_led * led_info = (param_led *) pvParameters;
     const TickType_t xDelay = pdMS_TO_TICKS(led_info->delay_ms);

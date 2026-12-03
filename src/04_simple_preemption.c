@@ -1,7 +1,12 @@
 // 04_simple_preemption.c
 // This file presents a simple example of preemption using a task to print to 
-// the terminal over UART, slowly blink an LED in idle, and rapidly blink an
-// LED when a button is pressed.
+// the terminal over UART, slowly blink an LED from a low-priority task, and
+// rapidly blink the LED while a button is pressed.
+//
+// Pin mapping for the E155 development board:
+//   PB3 - LED (Nucleo LD3 and board LED D5)
+//   PA4 - Push button SW2 (active low, uses the internal pull-up)
+//   PA2 - USART2 TX to the ST-LINK virtual COM port (do not use as a button)
 //
 // Josh Brake
 // jbrake@hmc.edu
@@ -16,7 +21,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #define LED_PIN 3
-#define BUTTON_PIN 2
+#define BUTTON_PIN 4 // PA4 = SW2 on the E155 board
 #define DELAY_MS 100
 #define USART USART2
 #define UART_DELAY_MS 2000
@@ -40,20 +45,25 @@ typedef struct param_led {
 param_led led_1 = {DELAY_MS, LED_PIN};
 
 // Strings to print from tasks.
-const uint8_t str1[64] = "Hello from Task 1.\n";
+const uint8_t str1[64] = "Hello from Task 1.";
 
 ///////////////////////////////////////////////////////////////////////////////
 // Configuration Functions
 ///////////////////////////////////////////////////////////////////////////////
 
-// Initialize GPIO for LED
+// Initialize GPIO for LED and button
 void init_gpio() {
     RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN; // Enable PortB clock
     GPIOB->MODER &= ~(GPIO_MODER_MODER3);
     GPIOB->MODER |= GPIO_MODER_MODER3_0; // Configure PB3 as output
+
+    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN; // Enable PortA clock
+    GPIOA->MODER &= ~(GPIO_MODER_MODE4); // Configure PA4 as input (resets to analog)
+    GPIOA->PUPDR = (GPIOA->PUPDR & ~(GPIO_PUPDR_PUPD4))
+                 | _VAL2FLD(GPIO_PUPDR_PUPD4, 1); // Enable pull-up on PA4
 }
 
-// Initialize GPIO for LED
+// Initialize and configure USART
 void init_uart() {
     ////////////////////////////////
     // USART Configuration
@@ -75,6 +85,7 @@ void init_uart() {
     // Configure USART2
     RCC->APB1ENR1 |= (RCC_APB1ENR1_USART2EN); // Set USART2EN
     RCC->CR |= RCC_CR_HSION;  // Turn on HSI 16 MHz clock
+    while (!(RCC->CR & RCC_CR_HSIRDY)); // Wait for HSI to stabilize
     RCC->CCIPR |= _VAL2FLD(RCC_CCIPR_USART2SEL, 2); // Set HSI16 (16 MHz) as USART clock source
 
     USART->CR1 &= ~(USART_CR1_M); // M=0 corresponds to 8 data bits

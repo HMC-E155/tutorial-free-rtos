@@ -47,6 +47,10 @@
 	extern uint32_t SystemCoreClock;
 #endif
 
+/* Device header (CMSIS) for the STM32L432KC. Provides SystemCoreClock,
+__NVIC_PRIO_BITS and the register definitions used by the examples. */
+#include "stm32l432xx.h"
+
 #define configUSE_PREEMPTION			1
 #define configUSE_IDLE_HOOK				0
 #define configUSE_TICK_HOOK				0
