@@ -34,9 +34,6 @@
  */
 #include <stddef.h>
 
-// Include the header for our specific device.
-#include "stm32l432xx.h"
-
 /*
  * If stdint.h cannot be located then:
  *   + If using GCC ensure the -nostdint options is *not* being used.

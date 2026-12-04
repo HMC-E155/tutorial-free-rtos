@@ -74,6 +74,7 @@ void init_uart() {
     // Configure USART2
     RCC->APB1ENR1 |= (RCC_APB1ENR1_USART2EN); // Set USART2EN
     RCC->CR |= RCC_CR_HSION;  // Turn on HSI 16 MHz clock
+    while (!(RCC->CR & RCC_CR_HSIRDY)); // Wait for HSI to stabilize
     RCC->CCIPR |= _VAL2FLD(RCC_CCIPR_USART2SEL, 2); // Set HSI16 (16 MHz) as USART clock source
 
     USART->CR1 &= ~(USART_CR1_M); // M=0 corresponds to 8 data bits
